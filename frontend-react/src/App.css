@@ -46,8 +46,14 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); co
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field:nth-child(4) { grid-column: 1 / -1; }
 label { font-size: .85rem; font-weight: 600; }
-input, select, textarea {
+input,
+select,
+textarea {
   padding: 10px; border: 1px solid #cfd8d3; border-radius: 8px; font: inherit; background: #fff;
+  color: #22302a;
+  background-color: #ffffff;
+  color-scheme: light;
+  -webkit-text-fill-color: #22302a;
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); border-color: transparent; }
 .btn {

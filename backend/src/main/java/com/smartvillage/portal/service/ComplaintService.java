@@ -29,8 +29,10 @@ public class ComplaintService {
 
     public ComplaintService(ComplaintRepository repository) { this.repository = repository; }
 
+    @Transactional(readOnly = true)
     public List<Complaint> getAll() { return repository.findAll(); }
 
+    @Transactional(readOnly = true)
     public Complaint get(String id) { return repository.findById(id.toUpperCase()).orElseThrow(() -> new ComplaintNotFoundException(id)); }
 
     @Transactional

@@ -1,5 +1,9 @@
 /* Application styles are provided by App.css */
 
+* {
+  box-sizing: border-box;
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -52,20 +56,51 @@
   }
 }
 
-body {
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
 }
 
+body {
+  background: #f4f7f4;
+}
+
+button,
+input,
+select,
+textarea {
+  color: #22302a;
+  opacity: 1;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7a72;
+  opacity: 1;
+}
+
+option {
+  color: #22302a;
+  background: #ffffff;
+}
+
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  text-align: left;
+}
+
+h1,
+h2,
+h3,
+p,
+label {
+  color: inherit;
 }
 
 h1,

@@ -29,7 +29,7 @@ public class Complaint {
     private Instant createdAt;
     private Instant updatedAt;
 
-    @OneToMany(mappedBy = "complaint", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "complaint", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("at ASC")
     private List<ComplaintHistory> history = new ArrayList<>();
 
