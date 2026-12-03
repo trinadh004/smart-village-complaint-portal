@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n="login.title">Login – Smart Village Complaint Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🏡</span>
+    <div><h1 data-i18n="home.title">Smart Village Complaint Portal</h1><p data-i18n="nav.login">Sign in to continue</p></div>
+  </div>
+  <a class="back" href="index.html">← <span data-i18n="nav.home">Home</span></a>
+</header>
+
+<main class="home" style="max-width:460px">
+  <section class="card">
+    <h2 data-i18n="login.title">Sign In</h2>
+    <div class="lang-row" style="margin-bottom:14px">
+      <label data-i18n="login.lang">Language:</label>
+      <select id="lang-select" class="lang-select" style="max-width:180px">
+        <option value="en">English</option>
+        <option value="te">తెలుగు</option>
+      </select>
+    </div>
+    <form id="login-form">
+      <div class="field" style="margin-bottom:12px">
+        <label data-i18n="login.mobile">Mobile Number</label>
+        <input type="tel" id="l-mobile" data-i18n-placeholder="login.mobilePlaceholder" placeholder="10-digit mobile" maxlength="10" required>
+      </div>
+      <div class="field" style="margin-bottom:16px">
+        <label data-i18n="login.role">Login As</label>
+        <select id="l-role">
+          <option value="citizen" data-i18n="login.citizen">Citizen</option>
+          <option value="admin" data-i18n="login.admin">Department Official</option>
+        </select>
+      </div>
+      <button type="submit" class="btn primary" style="width:100%" data-i18n="login.submit">Sign In</button>
+    </form>
+    <p class="admin-note" style="margin-top:12px" data-i18n="login.demo">Prototype demo: any 10-digit number works. No OTP required.</p>
+  </section>
+</main>
+<script src="js/i18n.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

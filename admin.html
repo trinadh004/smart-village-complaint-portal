@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="nav.admin">Admin Dashboard – Smart Village Complaint Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🛠️</span>
+    <div>
+      <h1 data-i18n="home.title">Smart Village Complaint Portal</h1>
+      <p data-i18n="nav.admin">Administration Dashboard</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <select id="lang-select" class="lang-select" aria-label="Language">
+      <option value="en">English</option>
+      <option value="te">తెలుగు</option>
+    </select>
+    <a class="back" href="index.html">← <span data-i18n="nav.home">Home</span></a>
+    <button class="back" style="background:transparent;cursor:pointer;font:inherit" onclick="logout()">⏻ <span data-i18n="nav.logout">Sign Out</span></button>
+  </div>
+</header>
+
+<main class="admin">
+  <section id="notif-mount" style="max-width:980px;margin:14px auto 0"></section>
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <h2 data-i18n="admin.filters">Filters</h2>
+    <div class="filters">
+      <select id="f-dept">
+        <option value="" data-i18n="admin.allDepartments">All Departments</option>
+      </select>
+      <select id="f-status">
+        <option value="" data-i18n="admin.allStatuses">All Statuses</option>
+        <option>Submitted</option>
+        <option>Assigned</option>
+        <option>In Progress</option>
+        <option>Resolved</option>
+      </select>
+      <input type="text" id="f-search" data-i18n-placeholder="admin.searchPlaceholder" placeholder="Search by ID / name / village...">
+      <button class="btn small" id="btn-reset" data-i18n="admin.reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span data-i18n="admin.complaints">Complaints</span> <span id="count"></span></h2>
+    <div class="table-wrap">
+      <table id="complaint-table">
+        <thead>
+          <tr>
+            <th data-i18n="admin.id">ID</th>
+            <th data-i18n="admin.complainant">Complainant</th>
+            <th data-i18n="admin.village">Village</th>
+            <th data-i18n="admin.category">Category</th>
+            <th data-i18n="admin.department">Department</th>
+            <th data-i18n="admin.evidence">Evidence</th>
+            <th data-i18n="admin.status">Status</th>
+            <th data-i18n="admin.assignee">Assignee</th>
+            <th data-i18n="admin.actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  const session = requireRole("admin");
+  if (!session) document.documentElement.style.display = "none";
+  else document.write('<script src="js/admin.js"><\/script>');
+</script>
+</body>
+</html>

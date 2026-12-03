@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="nav.citizen">Citizen – Smart Village Complaint Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🏡</span>
+    <div><h1 data-i18n="home.title">Smart Village Complaint Portal</h1><p data-i18n="nav.citizen">Citizen Portal</p></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <select id="lang-select" class="lang-select" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option></select>
+    <a class="back" href="index.html">← <span data-i18n="nav.home">Home</span></a>
+    <button class="back" style="background:transparent;cursor:pointer;font:inherit" onclick="logout()">⏻ <span data-i18n="nav.logout">Sign Out</span></button>
+  </div>
+</header>
+
+<main class="citizen">
+  <!-- REGISTER -->
+  <section class="card" id="register-card">
+    <h2 data-i18n="citizen.register">Register a Complaint</h2>
+    <form id="complaint-form">
+      <div class="form-grid">
+        <div class="field">
+          <label data-i18n="citizen.name">Your Name *</label>
+          <input type="text" id="c-name" required data-i18n-placeholder="citizen.namePlaceholder" placeholder="e.g. M. Trinadh">
+        </div>
+        <div class="field">
+          <label data-i18n="citizen.village">Village / Area *</label>
+          <input type="text" id="c-village" required data-i18n-placeholder="citizen.villagePlaceholder" placeholder="e.g. Kothapeta">
+        </div>
+        <div class="field">
+          <label data-i18n="citizen.category">Complaint Category *</label>
+          <select id="c-category" required>
+            <option value="" data-i18n="citizen.selectCategory">-- Select category --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="citizen.description">Problem Description *</label>
+          <textarea id="c-desc" rows="3" required data-i18n-placeholder="citizen.descriptionPlaceholder" placeholder="Describe the issue in detail..."></textarea>
+        </div>
+        <div class="field">
+          <label data-i18n="citizen.photo">Photo Evidence</label>
+          <input type="file" id="c-photo" accept="image/*">
+          <img id="photo-preview" class="photo-preview hidden" alt="preview">
+        </div>
+        <div class="field">
+          <label data-i18n="citizen.location">Location (GPS)</label>
+          <div class="gps-row">
+            <input type="text" id="c-lat" readonly data-i18n-placeholder="citizen.latitude" placeholder="Latitude">
+            <input type="text" id="c-lng" readonly data-i18n-placeholder="citizen.longitude" placeholder="Longitude">
+            <button type="button" id="btn-gps" class="btn small">📍 <span data-i18n="citizen.capture">Capture GPS</span></button>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn primary" data-i18n="citizen.submit">Submit Complaint</button>
+    </form>
+  </section>
+
+  <!-- SUCCESS -->
+  <section class="card hidden" id="success-card">
+    <h2>✅ <span data-i18n="citizen.success">Complaint Submitted</span></h2>
+    <p data-i18n="citizen.successText">Your complaint has been routed to the department. Save this ID to track it:</p>
+    <div class="ticket-id" id="ticket-id"></div>
+    <p id="routed-to"></p>
+    <button class="btn" id="btn-track-new" data-i18n="citizen.trackThis">Track this complaint</button>
+  </section>
+
+  <section id="notif-mount"></section>
+
+  <!-- TRACK -->
+  <section class="card" id="track-card">
+    <h2 data-i18n="citizen.track">Track Complaint</h2>
+    <div class="track-row">
+      <input type="text" id="track-id" data-i18n-placeholder="citizen.trackPlaceholder" placeholder="Enter Complaint ID (e.g. SVC-0001)">
+      <button class="btn primary" id="btn-track" data-i18n="citizen.trackButton">Track</button>
+    </div>
+    <div id="track-result"></div>
+  </section>
+</main>
+
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  const session = requireRole("citizen");
+  if (!session) document.documentElement.style.display = "none";
+  else document.write('<script src="js/citizen.js"><\/script>');
+</script>
+</body>
+</html>

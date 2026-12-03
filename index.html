@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="home.title">Smart Village Complaint Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🏡</span>
+    <div>
+      <h1 data-i18n="home.title">Smart Village Complaint Portal</h1>
+      <p data-i18n="home.subtitle">Community Service Project – Batch B12 | Guide: Mr. K. Jeevan Ratnakar</p>
+    </div>
+  </div>
+  <div class="lang-row">
+    <label data-i18n="login.lang">Language:</label>
+    <select id="lang-select" class="lang-select" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option></select>
+  </div>
+</header>
+
+<main class="home">
+  <section class="hero">
+    <h2 data-i18n="home.hero">One simple platform connecting citizens with the right local department.</h2>
+    <p style="margin-top:14px"><a class="btn primary" href="login.html" data-i18n="login.submit">Sign In</a></p>
+  </section>
+
+  <section class="role-cards">
+    <a class="role-card citizen" href="login.html?role=citizen">
+      <div class="role-icon">🧑‍🌾</div>
+      <h3 data-i18n="home.citizen">Citizen</h3>
+      <p data-i18n="home.citizenText">Register a new complaint or track an existing complaint using its unique ID.</p>
+      <span class="btn"><span data-i18n="home.citizenButton">Citizen Portal</span> →</span>
+    </a>
+    <a class="role-card admin" href="login.html?role=admin">
+      <div class="role-icon">🛠️</div>
+      <h3 data-i18n="home.admin">Department / Administration</h3>
+      <p data-i18n="home.adminText">View, assign, filter and update complaints from the central dashboard.</p>
+      <span class="btn"><span data-i18n="home.adminButton">Admin Dashboard</span> →</span>
+    </a>
+  </section>
+
+  <section class="flow">
+    <h3 data-i18n="home.how">How it works</h3>
+    <ol class="flow-steps">
+      <li data-i18n="home.step1">Submit complaint</li>
+      <li data-i18n="home.step2">Route to department</li>
+      <li data-i18n="home.step3">Official action</li>
+      <li data-i18n="home.step4">Status update</li>
+      <li data-i18n="home.step5">Resolution</li>
+    </ol>
+  </section>
+</main>
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+</body>
+</html>
