@@ -111,6 +111,10 @@ select.inline { padding: 6px; font-size: .8rem; width: 132px; }
 html[lang="te"] body { line-height:1.55; }
 html[lang="te"] .topbar h1 { font-size:1.05rem; }
 html[lang="te"] .flow-steps li { line-height:1.25; }
+.language-switcher { position:fixed; right:18px; bottom:18px; z-index:200; display:flex; align-items:center; gap:7px; padding:7px 8px 7px 10px; border:1px solid #cbd8d3; border-radius:999px; background:#fff; box-shadow:0 8px 24px rgba(34,48,42,.16); }
+.language-switcher label { font-size:.72rem; color:var(--muted); }
+.language-switcher select { min-height:34px; width:112px; padding:6px 9px; border:0; border-radius:999px; background:#f1f5f2; }
+@media (max-width:640px) { .language-switcher { right:10px; bottom:10px; } .language-switcher label { display:none; } }
 
 @media (max-width: 640px) {
   .form-grid { grid-template-columns: 1fr; }

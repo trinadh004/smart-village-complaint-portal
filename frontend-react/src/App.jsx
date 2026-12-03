@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { createComplaint, getComplaint, getComplaints, updateComplaint } from './api'
 import './App.css'
 
@@ -89,6 +89,43 @@ function Admin() {
   return <><Header title="Administration Dashboard" onLogout={logout}/><main className="admin"><section className="stats"><div className="stat"><div className="num">{complaints.length}</div><div className="lbl">Total</div></div>{STATUS_FLOW.map(s=><div className="stat" key={s}><div className="num">{complaints.filter(c=>c.status===s).length}</div><div className="lbl">{s}</div></div>)}</section><section className="card"><h2>Filters</h2><div className="filters"><select value={department} onChange={e=>setDepartment(e.target.value)}><option value="">All Departments</option>{[...new Set(Object.values(CATEGORIES))].map(d=><option key={d}>{d}</option>)}</select><select value={status} onChange={e=>setStatus(e.target.value)}><option value="">All Statuses</option>{STATUS_FLOW.map(s=><option key={s}>{s}</option>)}</select><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by ID / name / village..."/><button className="btn small" onClick={()=>{setDepartment('');setStatus('');setSearch('')}}>Reset</button></div></section><section className="card"><h2>Complaints ({visible.length})</h2><div className="table-wrap"><table><thead><tr><th>ID</th><th>Complainant</th><th>Village</th><th>Category</th><th>Department</th><th>Evidence</th><th>Status</th><th>Assignee</th><th>Actions</th></tr></thead><tbody>{visible.map(c=><tr key={c.id}><td><b>{c.id}</b></td><td>{c.name}<div className="admin-note">{c.mobile}</div></td><td>{c.village}</td><td>{c.category}</td><td>{c.department}</td><td>{c.photo?<img className="evidence-thumb" src={c.photo} alt="Evidence"/>:'—'}</td><td><span className={`badge ${c.status.replace(/ /g,'.')}`}>{c.status}</span></td><td>{c.assignee||'—'}</td><td><select className="inline" value={c.assignee||''} onChange={e=>changeAssignee(c,e.target.value)}><option value="">Assign</option>{assignees.map(a=><option key={a}>{a}</option>)}</select><select className="inline status-select" value={c.status} onChange={e=>changeStatus(c,e.target.value)}>{STATUS_FLOW.map(s=><option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div></section></main></>
 }
 
+const TELUGU_TEXT = {
+  'Smart Village Complaint Portal':'స్మార్ట్ విలేజ్ ఫిర్యాదు పోర్టల్','Community Service Project':'సమాజ సేవా ప్రాజెక్ట్','Citizen Portal':'పౌర పోర్టల్','Administration Dashboard':'అడ్మినిస్ట్రేషన్ డాష్‌బోర్డ్','Sign out':'సైన్ అవుట్','Sign Out':'సైన్ అవుట్','Home':'హోమ్','← Home':'← హోమ్','One simple platform connecting citizens with the right local department.':'పౌరులను సరైన స్థానిక విభాగంతో అనుసంధానించే సరళమైన వేదిక.','Citizen':'పౌరుడు','Department / Administration':'విభాగం / పరిపాలన','Register a complaint or track it using a unique ID.':'ఫిర్యాదును నమోదు చేయండి లేదా ప్రత్యేక ఐడీతో దాని స్థితి తెలుసుకోండి.','Citizen Portal →':'పౌర పోర్టల్ →','View, assign, filter and update complaints.':'ఫిర్యాదులను చూడండి, కేటాయించండి, వడపోశారు మరియు నవీకరించండి.','Admin Dashboard →':'అడ్మిన్ డాష్‌బోడ్ →','How it works':'ఇది ఎలా పనిచేస్తుంది','Submit complaint':'ఫిర్యాదు నమోదు','Route to department':'విభాగానికి పంపడం','Official action':'అధికారుల చర్య','Status update':'స్థితి నవీకరణ','Resolution':'పరిష్కారం','Sign in to continue':'కొనసాగడానికి సైన్ ఇన్ చేయండి','Sign In':'సైన్ ఇన్','Mobile Number':'మొబైల్ నంబర్','10-digit mobile':'10 అంకెల మొబైల్','Login As':'ఇలా లాగిన్ అవ్వండి','Citizen':'పౌరుడు','Department Official':'విభాగ అధికారిణి','Demo: enter exactly 10 digits. No OTP required.':'డెమో: ఖచ్చితంగా 10 అంకెలు నమోదు చేయండి. OTP అవసరం లేదు.','Enter a valid 10-digit mobile number':'చెల్లుబాటు అయ్యే 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి','Enter a valid 10-digit mobile number (numbers only).':'చెల్లుబాటు అయ్యే 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి (అంకెలు మాత్రమే).','Your Name *':'మీ పేరు *','Village / Area *':'గ్రామం / ప్రాంతం *','Complaint Category *':'ఫిర్యాదు వర్గం *','Problem Description *':'సమస్య వివరణ *','Photo Evidence':'ఫోటో సాక్ష్యం','Location (GPS)':'స్థానం (GPS)','Capture GPS':'GPS క్యాప్చర్ చేయండి','Submit Complaint':'ఫిర్యాదు సమర్పించండి','Register a Complaint':'ఫిర్యాదు నమోదు చేయండి','Complaint Submitted':'ఫిర్యాదు సమర్పించబడింది','✅ Complaint Submitted':'✅ ఫిర్యాదు సమర్పించబడింది','Track this complaint':'ఈ ఫిర్యాదును ట్రాక్ చేయండి','Track Complaint':'ఫిర్యాదును ట్రాక్ చేయండి','Track':'ట్రాక్','Complaint registered successfully.':'ఫిర్యాదు విజయవంతంగా నమోదు అయ్యింది.','Complaint not found':'ఫిర్యాదు కనుగొనబడలేదు','Filters':'వడపోతలు','All Departments':'అన్ని విభాగాలు','All Statuses':'అన్ని స్థితులు','Reset':'రీసెట్','Search by ID / name / village...':'ID / పేరు / గ్రామం ద్వారా శోధించండి...','Complaints':'ఫిర్యాదులు','Complainant':'ఫిర్యాదుదారు','Village':'గ్రామం','Category':'వర్గం','Department':'విభాగం','Evidence':'సాక్ష్యం','Status':'స్థితి','Assignee':'కేటాయింపు','Actions':'చర్యలు','Assign':'కేటాయించండి','Total':'మొత్తం','Submitted':'సమర్పించబడింది','Assigned':'కేటాయించబడింది','In Progress':'ప్రగతిలో ఉంది','Resolved':'పరిష్కరించబడింది','S. Ravi':'ఎస్. రవి','M. Rao':'ఎం. రావు','K. Kumar':'కె. కుమార్','T. Devi':'టి. దేవి','Electricity':'విద్యుత్','Sanitation':'పరిశుభ్రత','Education':'విద్య','Water':'నీరు','Roads':'రోడ్లు','Health':'ఆరోగ్యం','Other':'ఇతరాలు','Latitude':'అక్షాంశం','Longitude':'రేఖాంశం','Your complaint has been routed to':'మీ ఫిర్యాదును దీనికి పంపబడింది'
+}
+
+const ENGLISH_FROM_TELUGU = Object.fromEntries(Object.entries(TELUGU_TEXT).map(([english,telugu])=>[telugu,english]))
+
+function LanguageSwitcher() {
+  const location = useLocation()
+  const [language,setLanguage] = useState(()=>localStorage.getItem('svc_language') || 'en')
+
+  useEffect(()=>{
+    document.documentElement.lang = language
+    localStorage.setItem('svc_language',language)
+
+    const applyLanguage = () => {
+      const map = language === 'te' ? TELUGU_TEXT : ENGLISH_FROM_TELUGU
+      document.querySelectorAll('body *').forEach(element=>{
+        if (element.children.length === 0 && element.textContent) {
+          const key = element.textContent.trim()
+          if (map[key]) element.textContent = map[key]
+        }
+        if (element.placeholder) {
+          const placeholderKey = element.placeholder.trim()
+          if (map[placeholderKey]) element.placeholder = map[placeholderKey]
+        }
+      })
+    }
+
+    applyLanguage()
+    const observer = new MutationObserver(applyLanguage)
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true})
+    return ()=>observer.disconnect()
+  },[language,location.pathname])
+
+  return <div className="language-switcher" aria-label="Language selector"><label htmlFor="language-select">Language</label><select id="language-select" value={language} onChange={event=>setLanguage(event.target.value)}><option value="en">English</option><option value="te">తెలుగు</option></select></div>
+}
+
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/login" element={<Login/>}/><Route path="/citizen" element={<Protected role="citizen"><Citizen/></Protected>}/><Route path="/admin" element={<Protected role="admin"><Admin/></Protected>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></BrowserRouter>
+  return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/login" element={<Login/>}/><Route path="/citizen" element={<Protected role="citizen"><Citizen/></Protected>}/><Route path="/admin" element={<Protected role="admin"><Admin/></Protected>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes><LanguageSwitcher /></BrowserRouter>
 }
