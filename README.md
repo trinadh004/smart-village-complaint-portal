@@ -61,6 +61,20 @@ docker compose up --build -d
 
 For deployment, set `CORS_ALLOWED_ORIGINS` to the public frontend URL and replace the database credentials with secure environment variables.
 
+## React frontend
+
+The React/Vite frontend is in `frontend-react/`.
+
+```sh
+cd frontend-react
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Set `VITE_API_BASE` to the Spring backend URL.
+
+For Vercel, set the project root to `frontend-react/`, build command to `npm run build`, and output directory to `dist`.
+
 ### Backend APIs
 
 | Method | Endpoint | Purpose |
