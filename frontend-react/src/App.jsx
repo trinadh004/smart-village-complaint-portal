@@ -15,7 +15,7 @@ function getSession() { return JSON.parse(localStorage.getItem('svc_session') ||
 function saveSession(session) { localStorage.setItem('svc_session', JSON.stringify(session)) }
 
 function Header({ title = 'Citizen Portal', onLogout }) {
-  return <header className="topbar"><div className="brand"><span className="logo">🏡</span><div><h1>Smart Village Complaint Portal</h1><p>{title}</p></div></div><div style={{display:'flex',gap:'10px'}}><Link className="back" to="/">← Home</Link>{onLogout && <button className="back" onClick={onLogout}>⏻ Sign Out</button>}</div></header>
+  return <header className="topbar"><div className="brand"><span className="logo">🏡</span><div><h1>Smart Village Complaint Portal</h1><p>{title}</p></div></div><div className="topbar-actions"><LanguageSwitcher/><Link className="back" to="/">← Home</Link>{onLogout && <button className="back" onClick={onLogout}>⏻ Sign Out</button>}</div></header>
 }
 
 function Protected({ role, children }) {
@@ -127,5 +127,5 @@ function LanguageSwitcher() {
 }
 
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/login" element={<Login/>}/><Route path="/citizen" element={<Protected role="citizen"><Citizen/></Protected>}/><Route path="/admin" element={<Protected role="admin"><Admin/></Protected>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes><LanguageSwitcher /></BrowserRouter>
+  return <BrowserRouter><Routes><Route path="/" element={<Home/>}/><Route path="/login" element={<Login/>}/><Route path="/citizen" element={<Protected role="citizen"><Citizen/></Protected>}/><Route path="/admin" element={<Protected role="admin"><Admin/></Protected>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></BrowserRouter>
 }
