@@ -34,13 +34,18 @@ function Login() {
   const requested = new URLSearchParams(window.location.search).get('role') || 'citizen'
   const [role, setRole] = useState(requested)
   const [mobile, setMobile] = useState('')
+  const [mobileError, setMobileError] = useState('')
   const submit = event => {
     event.preventDefault()
-    if (!/^\d{10}$/.test(mobile)) { alert('Enter a valid 10-digit mobile number'); return }
+    if (!/^\d{10}$/.test(mobile)) {
+      setMobileError('Enter a valid 10-digit mobile number (numbers only).')
+      return
+    }
+    setMobileError('')
     saveSession({ mobile, role, name: role === 'admin' ? 'Dept. Official' : `Citizen ${mobile.slice(-4)}` })
     navigate(role === 'admin' ? '/admin' : '/citizen')
   }
-  return <><Header title="Sign in to continue"/><main className="home" style={{maxWidth:'460px'}}><section className="card"><h2>Sign In</h2><form onSubmit={submit}><div className="field" style={{marginBottom:'12px'}}><label>Mobile Number</label><input type="tel" value={mobile} onChange={e=>setMobile(e.target.value)} maxLength="10" placeholder="10-digit mobile" required /></div><div className="field" style={{marginBottom:'16px'}}><label>Login As</label><select value={role} onChange={e=>setRole(e.target.value)}><option value="citizen">Citizen</option><option value="admin">Department Official</option></select></div><button className="btn primary" style={{width:'100%'}}>Sign In</button></form><p className="admin-note" style={{marginTop:'12px'}}>Demo: any 10-digit number works. No OTP required.</p></section></main></>
+  return <><Header title="Sign in to continue"/><main className="home" style={{maxWidth:'460px'}}><section className="card"><h2>Sign In</h2><form onSubmit={submit}><div className="field" style={{marginBottom:'12px'}}><label>Mobile Number</label><input type="tel" inputMode="numeric" pattern="[0-9]{10}" value={mobile} onChange={e=>setMobile(e.target.value.replace(/[^0-9]/g,''))} maxLength="10" placeholder="10-digit mobile" aria-invalid={Boolean(mobileError)} required />{mobileError && <p className="admin-note" style={{color:'#b91c1c'}}>{mobileError}</p>}</div><div className="field" style={{marginBottom:'16px'}}><label>Login As</label><select value={role} onChange={e=>setRole(e.target.value)}><option value="citizen">Citizen</option><option value="admin">Department Official</option></select></div><button className="btn primary" style={{width:'100%'}}>Sign In</button></form><p className="admin-note" style={{marginTop:'12px'}}>Demo: enter exactly 10 digits. No OTP required.</p></section></main></>
 }
 
 function Citizen() {

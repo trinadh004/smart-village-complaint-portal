@@ -83,3 +83,7 @@ For Vercel, set the project root to `frontend-react/`, build command to `npm run
 | `GET` | `/api/complaints/{id}` | Track one complaint |
 | `POST` | `/api/complaints` | Register a complaint |
 | `PATCH` | `/api/complaints/{id}` | Assign an official or update status |
+
+## Version control and rollback
+
+The current full-stack version is preserved on GitHub with tag `v1.0.0-full-stack-baseline`. Future updates should be made on feature branches. See [ROLLBACK.md](ROLLBACK.md) for restoring GitHub commits or promoting an earlier Vercel deployment.
