@@ -59,16 +59,13 @@ function Login() {
   const [error, setError] = useState('')
   const [generatedId, setGeneratedId] = useState('')
 
-  const registerAdmin = async event => {
-    event.preventDefault()
+  const submitGovernmentIdRegistration = async () => {
     if (!officialName.trim() || !department || !governmentId || !password || !/^\d{10}$/.test(mobile)) {
-      setError('Enter your name, department, password, and upload a government ID.')
+      setError('Enter your name, department, password, mobile number, and upload a government ID.')
       return
     }
     if (password.length < 8) { setError('Password must contain at least 8 characters.'); return }
     try {
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(governmentId))
-      const governmentIdHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
       const result = await registerAdmin({ name: officialName.trim(), mobile, password, department, governmentId })
       setGeneratedId(result.officialId)
       setOfficialId(result.officialId)
@@ -87,7 +84,7 @@ function Login() {
     }
 
     if (mode === 'register') {
-      await registerAdmin(event)
+      await submitGovernmentIdRegistration()
       return
     }
     if (!/^SVA-[A-Z0-9]{6}$/.test(officialId.trim().toUpperCase())) {
