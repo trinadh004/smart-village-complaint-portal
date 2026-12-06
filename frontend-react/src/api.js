@@ -42,15 +42,16 @@ export async function updateComplaint(id, patch) {
 }
 
 export async function registerAdmin(account) {
-  const form = new FormData()
-  form.append('name', account.name)
-  form.append('mobile', account.mobile)
-  form.append('password', account.password)
-  form.append('department', account.department)
-  form.append('governmentId', account.governmentId)
   return fetchApi('/api/auth/admin/register', {
     method: 'POST',
-    body: form,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: account.name,
+      mobile: account.mobile,
+      password: account.password,
+      department: account.department,
+      governmentId: account.governmentId?.name || 'Government ID',
+    }),
   })
 }
 
