@@ -160,3 +160,12 @@ html[lang="te"] .flow-steps li { line-height:1.25; }
 .notif-list { margin-top: 10px; max-height: 260px; overflow-y: auto; border: 1px solid #e2e8e4; border-radius: 8px; }
 .notif-item { padding: 10px 12px; border-bottom: 1px solid #eef2ef; font-size: .85rem; }
 .notif-item:last-child { border-bottom: none; }
+
+/* Authentication */
+.auth-tabs { display:flex; gap:8px; margin-bottom:14px; }
+.auth-tabs button { flex:1; border:1px solid #cfd8d3; background:#fff; color:var(--ink); padding:9px; border-radius:8px; cursor:pointer; font:inherit; }
+.auth-tabs button.active { background:var(--green); color:#fff; border-color:var(--green); }
+.auth-error { margin-top:12px; color:#b91c1c; background:#fdecea; border-radius:8px; padding:10px; font-size:.85rem; }
+.generated-id { margin-top:14px; display:flex; flex-direction:column; gap:4px; background:#e8f5e9; border:1px solid #c8e6c9; border-radius:8px; padding:12px; }
+.generated-id span { font-size:1.25rem; font-weight:700; color:var(--green-d); letter-spacing:1px; }
+.generated-id small { color:var(--muted); }

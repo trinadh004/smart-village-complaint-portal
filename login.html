@@ -26,10 +26,6 @@
       </select>
     </div>
     <form id="login-form">
-      <div class="field" style="margin-bottom:12px">
-        <label data-i18n="login.mobile">Mobile Number</label>
-        <input type="tel" id="l-mobile" data-i18n-placeholder="login.mobilePlaceholder" placeholder="10-digit mobile" maxlength="10" required>
-      </div>
       <div class="field" style="margin-bottom:16px">
         <label data-i18n="login.role">Login As</label>
         <select id="l-role">
@@ -37,7 +33,27 @@
           <option value="admin" data-i18n="login.admin">Department Official</option>
         </select>
       </div>
-      <button type="submit" class="btn primary" style="width:100%" data-i18n="login.submit">Sign In</button>
+      <div id="citizen-login-fields" class="field">
+        <label data-i18n="login.mobile">Mobile Number</label>
+        <input type="tel" id="l-mobile" data-i18n-placeholder="login.mobilePlaceholder" placeholder="10-digit mobile" maxlength="10">
+      </div>
+      <div id="admin-login-fields" class="hidden">
+        <div class="auth-tabs">
+          <button type="button" id="admin-login-tab" class="active">Official Login</button>
+          <button type="button" id="admin-register-tab">Register Government ID</button>
+        </div>
+        <div id="admin-login-mode">
+          <div class="field"><label>Generated Official ID</label><input type="text" id="l-official-id" placeholder="SVA-123456"></div>
+        </div>
+        <div id="admin-register-mode" class="hidden">
+          <div class="field"><label>Official Name *</label><input type="text" id="a-name"></div>
+          <div class="field" style="margin-top:12px"><label>Department *</label><select id="a-department"><option value="">-- Select department --</option><option>Electricity Board</option><option>Panchayat Sanitation Cell</option><option>Education Department</option><option>Water &amp; Sanitation Department</option><option>Rural Development Department</option><option>Primary Health Centre</option><option>Village Panchayat Office</option></select></div>
+          <div class="field" style="margin-top:12px"><label>Government ID *</label><input type="file" id="a-government-id" accept="image/jpeg,image/png,application/pdf"></div>
+          <div class="field" style="margin-top:12px"><label>Official Mobile (optional)</label><input type="tel" id="a-mobile" maxlength="10" placeholder="10-digit mobile"></div>
+        </div>
+        <div id="generated-official-id" class="generated-id hidden"></div>
+      </div>
+      <button type="submit" id="login-submit" class="btn primary" style="width:100%;margin-top:16px" data-i18n="login.submit">Sign In</button>
     </form>
     <p class="admin-note" style="margin-top:12px" data-i18n="login.demo">Prototype demo: any 10-digit number works. No OTP required.</p>
   </section>

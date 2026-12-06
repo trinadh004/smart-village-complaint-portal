@@ -98,6 +98,14 @@ select.inline { padding: 6px; font-size: .8rem; width: 132px; }
 .status-select { display: block; margin-top: 6px; }
 .empty-row { text-align: center; padding: 24px 8px; }
 
+/* Authentication */
+.auth-tabs { display:flex; gap:8px; margin-bottom:14px; }
+.auth-tabs button { flex:1; border:1px solid #cfd8d3; background:#fff; color:var(--ink); padding:9px; border-radius:8px; cursor:pointer; font:inherit; }
+.auth-tabs button.active { background:var(--green); color:#fff; border-color:var(--green); }
+.generated-id { margin-top:14px; display:flex; flex-direction:column; gap:4px; background:#e8f5e9; border:1px solid #c8e6c9; border-radius:8px; padding:12px; }
+.generated-id span { font-size:1.25rem; font-weight:700; color:var(--green-d); letter-spacing:1px; }
+.generated-id small { color:var(--muted); }
+
 /* Language controls */
 .lang-row { display:flex; align-items:center; gap:8px; }
 .lang-select { border:1px solid rgba(255,255,255,.6); background:#fff; color:var(--ink); border-radius:20px; padding:7px 10px; min-width:112px; }

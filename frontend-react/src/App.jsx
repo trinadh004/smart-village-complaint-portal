@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { createComplaint, getComplaint, getComplaints, updateComplaint } from './api'
+import { createComplaint, getComplaint, getComplaints, loginAdmin, registerAdmin, updateComplaint } from './api'
 import './App.css'
 
 const CATEGORIES = {
@@ -14,6 +14,17 @@ const STATUS_FLOW = ['Submitted', 'Assigned', 'In Progress', 'Resolved']
 function getSession() { return JSON.parse(localStorage.getItem('svc_session') || 'null') }
 function saveSession(session) { localStorage.setItem('svc_session', JSON.stringify(session)) }
 
+const ADMIN_ACCOUNTS_KEY = 'svc_admin_accounts'
+function getAdminAccounts() {
+  try { return JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_KEY) || '[]') } catch { return [] }
+}
+function saveAdminAccounts(accounts) { localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(accounts)) }
+function generateOfficialId() {
+  const bytes = new Uint32Array(1)
+  crypto.getRandomValues(bytes)
+  return `SVA-${String(bytes[0]).padStart(10, '0').slice(-6)}`
+}
+
 function Header({ title = 'Citizen Portal', onLogout }) {
   return <header className="topbar"><div className="brand"><span className="logo">🏡</span><div><h1>Smart Village Complaint Portal</h1><p>{title}</p></div></div><div className="topbar-actions"><LanguageSwitcher/><Link className="back" to="/">← Home</Link>{onLogout && <button className="back" onClick={onLogout}>⏻ Sign Out</button>}</div></header>
 }
@@ -22,6 +33,10 @@ function Protected({ role, children }) {
   const session = getSession()
   if (!session) return <Navigate to={`/login?role=${role}`} replace />
   if (session.role !== role) return <Navigate to={`/login?role=${role}`} replace />
+  if (role === 'admin' && (!session.token || !session.officialId)) {
+    localStorage.removeItem('svc_session')
+    return <Navigate to="/login?role=admin" replace />
+  }
   return children
 }
 
@@ -33,19 +48,79 @@ function Login() {
   const navigate = useNavigate()
   const requested = new URLSearchParams(window.location.search).get('role') || 'citizen'
   const [role, setRole] = useState(requested)
+  const [mode, setMode] = useState('login')
   const [mobile, setMobile] = useState('')
-  const [mobileError, setMobileError] = useState('')
-  const submit = event => {
+  const [officialId, setOfficialId] = useState('')
+  const [officialName, setOfficialName] = useState('')
+  const [department, setDepartment] = useState('')
+  const [governmentId, setGovernmentId] = useState(null)
+  const [governmentIdName, setGovernmentIdName] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [generatedId, setGeneratedId] = useState('')
+
+  const registerAdmin = async event => {
     event.preventDefault()
-    if (!/^\d{10}$/.test(mobile)) {
-      setMobileError('Enter a valid 10-digit mobile number (numbers only).')
+    if (!officialName.trim() || !department || !governmentId || !password || !/^\d{10}$/.test(mobile)) {
+      setError('Enter your name, department, password, and upload a government ID.')
       return
     }
-    setMobileError('')
-    saveSession({ mobile, role, name: role === 'admin' ? 'Dept. Official' : `Citizen ${mobile.slice(-4)}` })
-    navigate(role === 'admin' ? '/admin' : '/citizen')
+    if (password.length < 8) { setError('Password must contain at least 8 characters.'); return }
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(governmentId))
+      const governmentIdHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+      const result = await registerAdmin({ name: officialName.trim(), mobile, password, department, governmentId })
+      setGeneratedId(result.officialId)
+      setOfficialId(result.officialId)
+      setMode('login')
+      setError('Registration submitted. An administrator must verify this government ID before login.')
+    } catch (caught) { setError(caught.message) }
   }
-  return <><Header title="Sign in to continue"/><main className="home" style={{maxWidth:'460px'}}><section className="card"><h2>Sign In</h2><form onSubmit={submit}><div className="field" style={{marginBottom:'12px'}}><label>Mobile Number</label><input type="tel" inputMode="numeric" pattern="[0-9]{10}" value={mobile} onChange={e=>setMobile(e.target.value.replace(/[^0-9]/g,''))} maxLength="10" placeholder="10-digit mobile" aria-invalid={Boolean(mobileError)} required />{mobileError && <p className="admin-note" style={{color:'#b91c1c'}}>{mobileError}</p>}</div><div className="field" style={{marginBottom:'16px'}}><label>Login As</label><select value={role} onChange={e=>setRole(e.target.value)}><option value="citizen">Citizen</option><option value="admin">Department Official</option></select></div><button className="btn primary" style={{width:'100%'}}>Sign In</button></form><p className="admin-note" style={{marginTop:'12px'}}>Demo: enter exactly 10 digits. No OTP required.</p></section></main></>
+
+  const submit = async event => {
+    event.preventDefault()
+    if (role === 'citizen') {
+      if (!/^\d{10}$/.test(mobile)) { setError('Enter a valid 10-digit mobile number.'); return }
+      saveSession({ mobile, role, name: `Citizen ${mobile.slice(-4)}` })
+      navigate('/citizen')
+      return
+    }
+
+    if (mode === 'register') {
+      await registerAdmin(event)
+      return
+    }
+    if (!/^SVA-[A-Z0-9]{6}$/.test(officialId.trim().toUpperCase())) {
+      setError('Enter a valid Official ID in SVA-XXXXXX format.')
+      return
+    }
+    if (!password) { setError('Enter your account password.'); return }
+    try {
+      const auth = await loginAdmin({ officialId: officialId.trim().toUpperCase(), password })
+      saveSession({ role: 'admin', token: auth.token, officialId: auth.officialId, name: auth.name, department: auth.department })
+      navigate('/admin')
+    } catch (caught) { setError(caught.message) }
+  }
+
+  const governmentIdChanged = event => {
+    const file = event.target.files[0]
+    if (!file) { setGovernmentId(null); setGovernmentIdName(''); return }
+    if (!['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)) {
+      setError('Upload a JPG, PNG, or PDF government ID.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Government ID must be smaller than 2 MB.')
+      event.target.value = ''
+      return
+    }
+    setGovernmentId(file)
+    setGovernmentIdName(file.name)
+    setError('')
+  }
+
+  return <><Header title="Sign in to continue"/><main className="home" style={{maxWidth:'460px'}}><section className="card"><h2>Sign In</h2><div className="field" style={{marginBottom:'16px'}}><label>Login As</label><select value={role} onChange={event=>{setRole(event.target.value);setError('');setGeneratedId('')}}><option value="citizen">Citizen</option><option value="admin">Department Official</option></select></div><form onSubmit={submit}>{role === 'citizen' ? <><div className="field"><label>Mobile Number</label><input type="tel" inputMode="numeric" value={mobile} onChange={event=>setMobile(event.target.value.replace(/[^0-9]/g,''))} maxLength="10" placeholder="10-digit mobile" required /></div></> : <><div className="auth-tabs"><button type="button" className={mode==='login'?'active':''} onClick={()=>{setMode('login');setError('');setGeneratedId('')}}>Official Login</button><button type="button" className={mode==='register'?'active':''} onClick={()=>{setMode('register');setError('');setGeneratedId('')}}>Register Government ID</button></div>{mode==='login' ? <><div className="field"><label>Generated Official ID</label><input value={officialId} onChange={event=>setOfficialId(event.target.value.toUpperCase())} placeholder="SVA-123456" required /></div><div className="field"><label>Password</label><input type="password" value={password} onChange={event=>setPassword(event.target.value)} required /></div></> : <><div className="field"><label>Official Name *</label><input value={officialName} onChange={event=>setOfficialName(event.target.value)} required /></div><div className="field" style={{marginTop:'12px'}}><label>Department *</label><select value={department} onChange={event=>setDepartment(event.target.value)} required><option value="">-- Select department --</option>{[...new Set(Object.values(CATEGORIES))].map(item=><option key={item}>{item}</option>)}</select></div><div className="field" style={{marginTop:'12px'}}><label>Government ID *</label><input type="file" accept="image/jpeg,image/png,application/pdf" onChange={governmentIdChanged} required /></div><div className="field" style={{marginTop:'12px'}}><label>Account Password *</label><input type="password" value={password} onChange={event=>setPassword(event.target.value)} minLength="8" required /></div><div className="field" style={{marginTop:'12px'}}><label>Official Mobile *</label><input type="tel" inputMode="numeric" value={mobile} onChange={event=>setMobile(event.target.value.replace(/[^0-9]/g,''))} maxLength="10" placeholder="10-digit mobile" required /></div>{generatedId && role==='admin' && <div className="generated-id"><b>Official ID generated:</b><span>{generatedId}</span><small>Save this ID. It is required for every admin login.</small></div>}</>}</>}<button className="btn primary" style={{width:'100%',marginTop:'16px'}}>{role==='admin'&&mode==='register'?'Upload & Generate Official ID':'Sign In'}</button></form>{error && <p className="auth-error">{error}</p>}<p className="admin-note" style={{marginTop:'12px'}}>{role==='admin'?'Prototype verification stores the uploaded ID only in this browser.':'Demo: enter exactly 10 digits. No OTP required.'}</p></section></main></>
 }
 
 function Citizen() {
