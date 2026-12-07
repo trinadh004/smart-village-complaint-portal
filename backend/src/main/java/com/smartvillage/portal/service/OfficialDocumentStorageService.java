@@ -15,7 +15,7 @@ import java.util.HexFormat;
 
 @Service
 public class OfficialDocumentStorageService {
-    @Value("${app.document.storage-dir:/var/lib/smart-village/official-documents}")
+    @Value("${app.document.storage-dir:./data/official-documents}")
     private String storageDirectory;
 
     public StoredDocument store(MultipartFile file) throws IOException {
